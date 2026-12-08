@@ -9,6 +9,8 @@ import java.awt.Toolkit;
 import java.io.Serial;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -36,12 +38,24 @@ public final class LambdaFilter extends JFrame {
 
     @Serial
     private static final long serialVersionUID = 1760990730218643730L;
+    private static final String ANY_NON_WORD = "(\\s|\\p{Punct})+";
 
     private enum Command {
         /**
          * Commands.
          */
-        IDENTITY("No modifications", Function.identity());
+        IDENTITY("No modifications", Function.identity()),
+        LOWERCASE("Convert to lowercase", String::toLowerCase),    //trasforma in lower case
+        CHAR_COUNT("Count the number of chars", s -> String.valueOf(s.length())),   //numero di caratteri (lunghezza)
+        LINE_COUNT("Count the number of lines", s -> String.valueOf(s.lines().count())),    //numero di linee
+        ALPHABETICAL("List words in alphabetical order", s -> Stream.of(s.split(ANY_NON_WORD))  //splitiamo i non caratteri
+                .sorted()   //ordiniamo
+                .collect(Collectors.joining("\n"))), //join per ottenere stringa
+        WORD_COUNT("Count for each word", s -> Stream.of(s.split(ANY_NON_WORD))     //split i non caratteri
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting())) 
+                .entrySet().stream()    //set con key parola e value volte 
+                .map(e -> e.getKey() + " -> " + e.getValue())
+                .collect(Collectors.joining("\n")));
 
         private final String commandName;
         private final Function<String, String> fun;
